@@ -22,13 +22,13 @@ Run the commands in a Linux terminal. Complete one phase and verify it before mo
 
 Purpose: Establish version control for the project.
 
-- [ ] Check that Git is installed.
+- Check that Git is installed.
 
 ```bash
 git --version
 ```
 
-- [ ] Create the project directory and initialize Git.
+- Create the project directory and initialize Git.
 
 ```bash
 mkdir -p supplier-trust
@@ -36,7 +36,7 @@ cd supplier-trust
 git init -b main
 ```
 
-- [ ] Check your Git author configuration.
+- Check your Git author configuration.
 
 ```bash
 git config user.name
@@ -58,7 +58,7 @@ git config user.email "your-email@example.com"
 
 Purpose: Prevent secrets, dependencies and generated files from entering version control.
 
-- [ ] Create `.gitignore` in the project root with the following content.
+- Create `.gitignore` in the project root with the following content.
 
 ```gitignore
 # Environment files
@@ -88,7 +88,7 @@ keystore/
 .DS_Store
 ```
 
-- [ ] Verify the ignore rules.
+- Verify the ignore rules.
 
 ```bash
 git check-ignore .env backend/node_modules/example blockchain/network/runtime/example
@@ -107,13 +107,13 @@ git commit -m "chore: configure git ignore rules"
 
 Purpose: Establish clear boundaries between the frontend, backend, blockchain and documentation.
 
-- [ ] From the repository root, create the initial directories.
+- From the repository root, create the initial directories.
 
 ```bash
 mkdir -p frontend backend blockchain wiki/implementation
 ```
 
-- [ ] Add temporary placeholder files so Git can track the empty service directories.
+- Add temporary placeholder files so Git can track the empty service directories.
 
 ```bash
 touch frontend/.gitkeep backend/.gitkeep blockchain/.gitkeep
@@ -134,9 +134,9 @@ Remove the corresponding `.gitkeep` files when real service files are added. Cre
 
 Purpose: Keep all design and implementation documents in one version-controlled location.
 
-- [ ] Copy the latest versions of the existing design documents into `wiki/`.
-- [ ] Copy `IMPLEMENTATION_PLAN.md` and this guide into `wiki/implementation/`.
-- [ ] Confirm that the following files are present.
+- Copy the latest versions of the existing design documents into `wiki/`.
+- Copy `IMPLEMENTATION_PLAN.md` and this guide into `wiki/implementation/`.
+- Confirm that the following files are present.
 
 ```text
 wiki/
@@ -164,7 +164,7 @@ git commit -m "docs: add project design and implementation guides"
 
 Purpose: Provide a clear entry point for anyone opening the repository.
 
-- [ ] Create `README.md` in the project root with the following initial content.
+- Create `README.md` in the project root with the following initial content.
 
 ```markdown
 # SupplierTrust
@@ -221,26 +221,15 @@ supplier-trust/
 
 Git also creates a hidden `.git/` directory. The remaining target directories and configuration files from Application Design will be introduced in later features.
 
-## 6. Completion Checklist
+## 6. Completion Criteria
 
-- [ ] Git repository initialized on `main`.
-- [ ] Git ignore rules configured and verified.
-- [ ] Initial project directories created.
-- [ ] All six documentation files placed in `wiki/`.
-- [ ] README created and documentation links verified.
-- [ ] No secrets or generated network artifacts are tracked.
-- [ ] All completed phase changes are committed.
-
-After completing these checks, mark the phase checkboxes in this guide, mark Feature 01 complete in `IMPLEMENTATION_PLAN.md`, and update its completed count to `1 / 44` and next item to Feature 02.
-
-```bash
-git add wiki/implementation/01_PROJECT_INITIALIZATION.md wiki/implementation/IMPLEMENTATION_PLAN.md
-git commit -m "docs: mark project initialization complete"
-git status
-git log --oneline
-```
-
-The working tree should be clean and the commit history should show the completed phases.
+- Git repository initialized on `main`.
+- Git ignore rules configured and verified.
+- Initial project directories created.
+- All six documentation files placed in `wiki/`.
+- README created and documentation links verified.
+- No secrets or generated network artifacts are tracked.
+- All completed phase changes are committed.
 
 ## 7. Next Feature
 
