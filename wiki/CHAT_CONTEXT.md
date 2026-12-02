@@ -19,6 +19,7 @@ The application has two connected consoles: BaaS Console (network provisioning a
   Frontend                       Next.js
   Backend                        NestJS modular monolith
   Backend design                 DDD and CQRS using `@nestjs/cqrs`
+  API documentation              Swagger UI and OpenAPI for the NestJS REST API
   Blockchain management engine   Go
   Chaincode                      Go
   Blockchain                     Hyperledger Fabric 2.5.x
@@ -38,6 +39,7 @@ Pin compatible dependency and Fabric patch versions during implementation. Docum
 
 ## 4. Architecture Decisions
 
+-   Document the NestJS REST API with Swagger/OpenAPI starting in Feature 02; maintain endpoint schemas, responses and security requirements as features are implemented. Restrict or disable documentation access in deployed environments according to their access policy.
 -   Next.js communicates only with NestJS. NestJS handles application authorization, business workflows, CQRS handlers, metadata and jobs. Go exposes an authenticated internal REST API for Docker provisioning, Fabric administration and transactions.
 -   Use one PostgreSQL database, not separate command/query databases. Keep domain rules independent of frameworks and infrastructure; use repository interfaces and dependency injection where useful.
 -   Commands change state; queries retrieve authorized data. Do not introduce event sourcing, message brokers or microservices without discussion.

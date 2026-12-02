@@ -16,6 +16,7 @@ Both modules use the same Next.js frontend, NestJS backend and Go blockchain eng
 | Frontend | Next.js |
 | Backend | NestJS (modular monolith) |
 | Backend design | DDD and CQRS (`@nestjs/cqrs`) |
+| API documentation | Swagger UI and OpenAPI (`@nestjs/swagger`) for the NestJS REST API |
 | Blockchain engine | Go |
 | Database | PostgreSQL |
 | Document storage | Not Decided Yet |
@@ -108,6 +109,10 @@ Use one modular NestJS application initially, organized using Domain-Driven Desi
 | Audit | Record administrative and business activities. |
 
 NestJS validates requests, checks permissions, stores application metadata and calls the Go engine when blockchain operations are required. Chaincode remains responsible for enforcing blockchain business rules.
+
+### API Documentation
+
+Generate an OpenAPI specification and Swagger UI for the NestJS REST API using `@nestjs/swagger`, beginning with the backend setup and health endpoint. Maintain endpoint descriptions, request and response schemas, validation constraints, error responses and authentication requirements alongside each feature. Swagger documents the API; it does not enforce authorization. Make the documentation available during local development and disable or restrict access in deployed environments according to their access policy. The Go engine's internal REST API is separate from the NestJS specification.
 
 ### Domain-Driven Design (DDD)
 

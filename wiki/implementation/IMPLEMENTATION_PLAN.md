@@ -12,6 +12,7 @@ Design references: [Project Overview](../PROJECT_OVERVIEW.md), [Network Design](
 - Each phase has one measurable objective. Complete and verify it before moving on.
 - After the foundation, build each feature end-to-end across the relevant database, Go engine, NestJS API and Next.js UI. Not every feature needs every layer.
 - Use DDD and CQRS in the modular NestJS backend with one PostgreSQL database.
+- Set up Swagger UI and an OpenAPI specification for the NestJS REST API in Feature 02; keep endpoint schemas, responses and security requirements current as features are built.
 - Create folders and implementation documents only when needed. Follow the agreed structure in Application Design, including centralized `wiki/` documentation.
 - Include validation, permissions, error handling, basic logging, audit records and tests as each relevant feature is built. Never commit secrets or generated private network artifacts.
 
@@ -24,7 +25,7 @@ Dependencies below are key prerequisites; follow the listed order for the initia
 | ID | Feature | Objective | Dependencies |
 | --- | --- | --- | --- |
 | 01 | Project Initialization | Initialize Git and the agreed folder structure | — |
-| 02 | Backend Setup | Initialize NestJS with DDD and CQRS | 01 |
+| 02 | Backend Setup | Initialize NestJS with DDD, CQRS and Swagger API documentation | 01 |
 | 03 | Database Setup | Connect PostgreSQL and configure migrations | 02 |
 | 04 | Blockchain Engine Setup | Initialize Go and its internal REST API | 01 |
 | 05 | Docker Integration | Learn and implement Docker SDK operations | 04 |

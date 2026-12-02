@@ -12,7 +12,7 @@ Initialize the NestJS backend as a modular monolith and establish a simple found
 
 ## 3. Expected Outcome
 
-A working TypeScript NestJS application inside `backend/`, with domain-oriented modules, CQRS configured, a health endpoint and passing tests. The backend remains part of the existing Git monorepo.
+A working TypeScript NestJS application inside `backend/`, with domain-oriented modules, CQRS configured, a health endpoint, Swagger (OpenAPI) documentation and passing tests. The backend remains part of the existing Git monorepo.
 
 Yarn is the agreed package manager. NestJS 11 remains a proposed version; confirm it before scaffolding. Yarn Classic (1.22.x) is proposed for simplicity; confirm the Yarn major version before proceeding. Commit `yarn.lock` to preserve resolved dependency versions.
 
@@ -46,19 +46,18 @@ Confirm `backend/` contains only the initialization placeholder before scaffoldi
 
 ```bash
 yarn global add @nestjs/cli@11
-export PATH="$(yarn global bin):$PATH"
-cd backend
-nest new . --package-manager yarn --skip-git --strict
+nest new backend --package-manager yarn --skip-git --strict
 ```
 
-The `.` initializes NestJS in the existing `backend/` directory. The `export` command makes Yarn's global binaries available in the current terminal. To make that PATH change permanent, add the same `export` line to `~/.bashrc` for Bash or `~/.zshrc` for Zsh. The commands in this guide assume Yarn Classic; if you use modern Yarn, confirm its version before running them.
+Ensure the Yarn global binary directory is on your PATH (`yarn global bin`). The commands in this guide assume Yarn Classic; if you use modern Yarn, confirm its version before running them.
 
 The CLI generates the TypeScript application, installs dependencies and creates `yarn.lock`. The `--skip-git` option prevents creation of a nested Git repository.
 
 After scaffolding succeeds:
 
 ```bash
-rm -f .gitkeep
+rm -f backend/.gitkeep
+cd backend
 yarn run start:dev
 ```
 
@@ -282,7 +281,99 @@ git add backend/
 git commit -m "feat: configure backend CQRS"
 ```
 
-### Phase 05 — Verify the Backend Foundation
+### Phase 05 — Configure Swagger API Documentation
+
+Purpose: Provide interactive OpenAPI documentation for the NestJS REST API.
+
+From `backend/`, install the Swagger integration compatible with NestJS 11:
+
+```bash
+yarn add --exact @nestjs/swagger@11
+```
+
+Update `src/main.ts`:
+
+```typescript
+import { NestFactory } from '@nestjs/core';
+import { DocumentBuilder, SwaggerModule } from '@nestjs/swagger';
+import { AppModule } from './app.module';
+
+async function bootstrap() {
+  const app = await NestFactory.create(AppModule);
+
+  const config = new DocumentBuilder()
+    .setTitle('SupplierTrust API')
+    .setDescription('SupplierTrust blockchain management and supplier verification APIs')
+    .setVersion('1.0')
+    .build();
+
+  if (process.env.NODE_ENV !== 'production') {
+    const document = SwaggerModule.createDocument(app, config);
+    SwaggerModule.setup('api/docs', app, document);
+  }
+
+  await app.listen(process.env.PORT ?? 3000);
+}
+void bootstrap();
+```
+
+Update `src/modules/health/presentation/health.controller.ts`:
+
+```typescript
+import { Controller, Get } from '@nestjs/common';
+import { QueryBus } from '@nestjs/cqrs';
+import { ApiOkResponse, ApiOperation, ApiTags } from '@nestjs/swagger';
+import { GetHealthQuery } from '../application/queries/get-health.query';
+
+@ApiTags('Health')
+@Controller('health')
+export class HealthController {
+  constructor(private readonly queryBus: QueryBus) {}
+
+  @Get()
+  @ApiOperation({ summary: 'Check application health' })
+  @ApiOkResponse({
+    description: 'Application is responding',
+    schema: {
+      type: 'object',
+      properties: { status: { type: 'string', example: 'ok' } },
+      required: ['status'],
+    },
+  })
+  check(): Promise<{ status: string }> {
+    return this.queryBus.execute<GetHealthQuery, { status: string }>(
+      new GetHealthQuery(),
+    );
+  }
+}
+```
+
+Swagger decorators belong in the presentation layer, not domain entities or CQRS handlers. As future features introduce request and response DTOs, document their fields, expected responses and relevant error status codes. Add authentication documentation when authentication is implemented. Swagger does not enforce validation or authorization by itself.
+
+Run:
+
+```bash
+yarn run build
+yarn run test:e2e
+yarn run start:dev
+```
+
+Open `http://localhost:3000/api/docs` in your browser. Expand `GET /health`, select **Try it out**, then **Execute**. The response should be HTTP 200 with `{"status":"ok"}`.
+
+The machine-readable OpenAPI document is available at `http://localhost:3000/api/docs-json`. Confirm that its `paths` contains `/health` and its GET operation documents a 200 response.
+
+**Verification:** Swagger UI loads, the documented health endpoint works, the OpenAPI JSON is available and the build and existing end-to-end tests pass. Stop the development server.
+
+Swagger is enabled for development and disabled when `NODE_ENV=production`. Do not expose internal documentation publicly; review access restrictions during deployment. The documentation route does not change the existing REST endpoint paths.
+
+**Git commit:** From the repository root:
+
+```bash
+git add backend/
+git commit -m "feat: configure Swagger API documentation"
+```
+
+### Phase 06 — Verify the Backend Foundation
 
 Purpose: Establish a passing baseline for future backend development.
 
@@ -324,7 +415,7 @@ Expected response: HTTP 200 with body:
 
 This endpoint confirms that the NestJS application responds. It does not check PostgreSQL, Fabric or the Go engine, which are not initialized yet.
 
-**Verification:** Formatting, linting, build, unit tests and end-to-end tests succeed; the running application returns the expected response. Stop the development server. Review Git status and confirm dependencies, build output and secrets are not tracked.
+**Verification:** Formatting, linting, build, unit tests and end-to-end tests succeed; the running application returns the expected response. Confirm Swagger UI and OpenAPI JSON remain available in development. Stop the development server. Review Git status and confirm dependencies, build output and secrets are not tracked.
 
 **Git commit:** From the repository root:
 
@@ -372,6 +463,7 @@ Create `common/`, `config/`, `database/`, `integrations/` and additional domain 
 - Domain-oriented module structure established without unnecessary empty layers.
 - `@nestjs/cqrs` configured and query dispatch verified.
 - `GET /health` returns HTTP 200 with the expected response.
+- Swagger UI and OpenAPI JSON are available in development, and the health endpoint is documented and executable.
 - Build, lint, unit tests and end-to-end tests pass.
 - No secrets, installed dependencies or build artifacts are tracked.
 - Completed phase changes are committed.
