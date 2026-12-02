@@ -197,20 +197,17 @@ yarn add --exact @nestjs/cqrs@11
 mkdir -p src/modules/health/application/queries
 ```
 
+Keep each query or command and its handler together in a single implementation file. Name handlers after their query or command followed by `Handler`: for example, `GetHandlerQueryHandler` for `GetHandlerQuery`, and `CreatePeerCommandHandler` for `CreatePeerCommand`. Tests may live in separate spec files.
+
 Create `src/modules/health/application/queries/get-health.query.ts`:
 
 ```typescript
-export class GetHealthQuery {}
-```
-
-Create `src/modules/health/application/queries/get-health.handler.ts`:
-
-```typescript
 import { IQueryHandler, QueryHandler } from '@nestjs/cqrs';
-import { GetHealthQuery } from './get-health.query';
+
+export class GetHealthQuery {}
 
 @QueryHandler(GetHealthQuery)
-export class GetHealthHandler implements IQueryHandler<GetHealthQuery> {
+export class GetHealthQueryHandler implements IQueryHandler<GetHealthQuery> {
   execute(): Promise<{ status: string }> {
     return Promise.resolve({ status: 'ok' });
   }
@@ -234,12 +231,14 @@ Update `src/modules/health/health.module.ts`:
 
 ```typescript
 import { Module } from '@nestjs/common';
-import { GetHealthHandler } from './application/queries/get-health.handler';
+import { CqrsModule } from '@nestjs/cqrs';
+import { GetHealthQueryHandler } from './application/queries/get-health.query';
 import { HealthController } from './presentation/health.controller';
 
 @Module({
+  imports: [CqrsModule],
   controllers: [HealthController],
-  providers: [GetHealthHandler],
+  providers: [GetHealthQueryHandler],
 })
 export class HealthModule {}
 ```
@@ -267,7 +266,7 @@ export class HealthController {
 Request flow:
 
 ```text
-GET /health → HealthController → QueryBus → GetHealthHandler → Response
+GET /health → HealthController → QueryBus → GetHealthQueryHandler → Response
 ```
 
 Queries retrieve data; commands change state. The health endpoint is used as a small learning example for CQRS, not a requirement that every technical endpoint use CQRS. Command handlers will be introduced when implementing actual write operations. Do not create dummy commands, event sourcing or separate read/write databases.
@@ -377,14 +376,14 @@ git commit -m "feat: configure Swagger API documentation"
 
 Purpose: Establish a passing baseline for future backend development.
 
-Create `backend/src/modules/health/application/queries/get-health.handler.spec.ts`:
+Create `backend/src/modules/health/application/queries/get-health.query.spec.ts`:
 
 ```typescript
-import { GetHealthHandler } from './get-health.handler';
+import { GetHealthQueryHandler } from './get-health.query';
 
-describe('GetHealthHandler', () => {
+describe('GetHealthQueryHandler', () => {
   it('returns the application health status', async () => {
-    const handler = new GetHealthHandler();
+    const handler = new GetHealthQueryHandler();
     await expect(handler.execute()).resolves.toEqual({ status: 'ok' });
   });
 });
@@ -436,9 +435,8 @@ backend/
 │   │   └── health/
 │   │       ├── application/
 │   │       │   └── queries/
-│   │       │       ├── get-health.query.ts
-│   │       │       ├── get-health.handler.ts
-│   │       │       └── get-health.handler.spec.ts
+│   │       │       ├── get-health.query.ts  # Query and handler
+│   │       │       └── get-health.query.spec.ts
 │   │       ├── presentation/
 │   │       │   └── health.controller.ts
 │   │       └── health.module.ts
@@ -462,6 +460,7 @@ Create `common/`, `config/`, `database/`, `integrations/` and additional domain 
 - Compatible Node.js and NestJS versions recorded; `yarn.lock` committed.
 - Domain-oriented module structure established without unnecessary empty layers.
 - `@nestjs/cqrs` configured and query dispatch verified.
+- Each query or command and its appropriately named handler share one implementation file.
 - `GET /health` returns HTTP 200 with the expected response.
 - Swagger UI and OpenAPI JSON are available in development, and the health endpoint is documented and executable.
 - Build, lint, unit tests and end-to-end tests pass.
