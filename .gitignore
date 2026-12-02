@@ -1,0 +1,25 @@
+# Environment files
+.env
+.env.*
+!.env.example
+
+# Node.js dependencies and build output
+node_modules/
+.next/
+dist/
+coverage/
+
+# Blockchain-generated files and downloaded tools
+/blockchain/bin/
+/blockchain/network/runtime/
+/blockchain/network/tmp/
+
+# Local credentials and keys
+*.key
+*.pem
+*_sk
+keystore/
+
+# Logs and operating system files
+*.log
+.DS_Store
