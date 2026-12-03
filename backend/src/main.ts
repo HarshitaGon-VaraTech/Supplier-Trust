@@ -1,8 +1,10 @@
 import { NestFactory } from '@nestjs/core';
 import { DocumentBuilder, SwaggerModule } from '@nestjs/swagger';
 import { AppModule } from './app.module';
+import { loadEnvironmentConfiguration } from './configurations/environment.config';
 
 async function bootstrap() {
+  const environment = loadEnvironmentConfiguration();
   const app = await NestFactory.create(AppModule);
 
   const config = new DocumentBuilder()
@@ -13,11 +15,11 @@ async function bootstrap() {
     .setVersion('1.0')
     .build();
 
-  if (process.env.NODE_ENV !== 'production') {
+  if (environment.application.nodeEnv !== 'production') {
     const document = SwaggerModule.createDocument(app, config);
     SwaggerModule.setup('api/docs', app, document);
   }
 
-  await app.listen(process.env.PORT ?? 3000);
+  await app.listen(environment.application.port);
 }
 void bootstrap();
