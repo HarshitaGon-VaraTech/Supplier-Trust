@@ -452,23 +452,7 @@ backend/
 └── tsconfig.build.json
 ```
 
-Create `common/`, `config/`, `database/`, `integrations/` and additional domain modules only when their corresponding features require them.
-
-## 6. Completion Criteria
-
-- NestJS application initialized inside `backend/` without a nested Git repository.
-- Compatible Node.js and NestJS versions recorded; `yarn.lock` committed.
-- Domain-oriented module structure established without unnecessary empty layers.
-- `@nestjs/cqrs` configured and query dispatch verified.
-- Each query or command and its appropriately named handler share one implementation file.
-- `GET /health` returns HTTP 200 with the expected response.
-- Swagger UI and OpenAPI JSON are available in development, and the health endpoint is documented and executable.
-- Build, lint, unit tests and end-to-end tests pass.
-- No secrets, installed dependencies or build artifacts are tracked.
-- Completed phase changes are committed.
-- Update `wiki/CHAT_CONTEXT.md` with verified progress and relevant commits, and store this guide at `wiki/implementation/02_BACKEND_SETUP.md`.
-
-## 7. Next Feature
+## 6. Next Feature
 
 Feature 03 — Database Setup (`03_DATABASE_SETUP.md`).
 
