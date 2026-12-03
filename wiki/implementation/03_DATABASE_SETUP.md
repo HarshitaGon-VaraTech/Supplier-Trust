@@ -453,22 +453,6 @@ backend/
 └── yarn.lock
 ```
 
-When a real business module requires persistence, introduce its ORM entities and repository implementations in `infrastructure/`, repository interfaces in `domain/` where useful, and command/query handlers in `application/`. Register module-specific repositories with `TypeOrmModule.forFeature()`. Simple read queries need not instantiate domain entities. Both sides use the same database. No generic repository abstraction, event sourcing, message broker or separate read database is required.
-
-## 6. Completion Criteria
-
-- PostgreSQL runs locally with the configured database and application account.
-- Environment template is committed; actual credentials are ignored and untracked.
-- Compatible TypeORM dependencies and Yarn lockfile are committed.
-- NestJS and migration CLI use shared database configuration.
-- Automatic schema synchronization is disabled; migration execution follows `POSTGRES_MIGRATIONS_RUN` (default `false`).
-- Migration creation, execution and rollback verified; temporary migration and table removed.
-- Database integration test and existing backend tests pass.
-- Existing health endpoint and Swagger documentation remain functional.
-- No business tables or unrelated infrastructure introduced.
-- All completed phase changes are committed.
-- Store this guide in `wiki/implementation/03_DATABASE_SETUP.md` and update `wiki/CHAT_CONTEXT.md` with verified progress, actual versions, TypeORM decision and relevant commits. Record Yarn and Swagger in the design and plan if not already updated.
-
 ## 7. Next Feature
 
 Feature 04 — Blockchain Engine Setup (`04_BLOCKCHAIN_ENGINE_SETUP.md`).
