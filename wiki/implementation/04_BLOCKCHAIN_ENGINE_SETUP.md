@@ -423,13 +423,9 @@ From `blockchain/engine/`:
 
 ```bash
 go fmt ./...
-go vet ./...
 go test ./...
 go build ./...
 ```
-
-Optionally run `go test -race ./...` if the local toolchain supports the race detector. `go build ./...` checks compilation without leaving a server binary in the repository. Verify the authenticated endpoint, wrong-token response, and Ctrl+C shutdown. Verify that a second server on the same port exits with a listener error. Confirm NestJS health and Swagger still work independently; no NestJS engine client is required yet.
-
 API contract for later NestJS integration:
 
 | Method | Path | Authentication | Success |
@@ -459,18 +455,6 @@ blockchain/engine/
 │       └── auth_test.go
 └── go.mod
 ```
-
-Future packages `docker`, `fabric`, `provisioning` and `events` will be created only when needed. Avoid generic utility packages, framework-style layers and interfaces without a real consumer. Keep HTTP transport, configuration and infrastructure operations separate. Tests live beside their packages. Use explicit dependencies and pass context to future Docker/Fabric operations. The Go service does not access PostgreSQL directly.
-
-## 6. Completion Criteria
-
-- Go module and conventional entry point established.
-- Root environment convention preserved; token never tracked.
-- Loopback-only HTTP server with timeouts and graceful shutdown.
-- Authenticated health endpoint verified; unauthorized requests rejected.
-- Formatting, vet, tests and build pass.
-- Existing backend and database structure unchanged.
-- All intentional changes committed and developer confirms completion.
 
 ## 7. Next Feature
 
