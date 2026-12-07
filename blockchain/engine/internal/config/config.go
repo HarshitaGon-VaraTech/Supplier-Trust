@@ -8,8 +8,9 @@ import (
 )
 
 type Config struct {
-	Port  int
-	Token string
+	Port       int
+	Token      string
+	DockerHost string
 }
 
 func Load() (Config, error) {

@@ -17,6 +17,7 @@ import (
 
 	"supplier-trust/engine/internal/api"
 	"supplier-trust/engine/internal/config"
+	"supplier-trust/engine/internal/docker"
 )
 
 func main() {
@@ -31,12 +32,19 @@ func run() error {
 		return err
 	}
 	cfg, err := config.Load()
+
+	manager, err := docker.New(cfg.DockerHost)
+	if err != nil {
+		return err
+	}
+	defer manager.Close()
+
 	if err != nil {
 		return err
 	}
 	server := &http.Server{
 		Addr:              fmt.Sprintf("127.0.0.1:%d", cfg.Port),
-		Handler:           api.NewRouter(cfg.Token),
+		Handler:           api.NewRouter(cfg.Token, manager.Ping),
 		ReadHeaderTimeout: 5 * time.Second,
 		ReadTimeout:       10 * time.Second,
 		WriteTimeout:      15 * time.Second,
