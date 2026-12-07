@@ -100,7 +100,7 @@ ENGINE_PORT=8081
 ENGINE_API_TOKEN=replace-with-generated-token
 ```
 
-Append equivalent settings to the real root `.env`, using a unique token generated with `openssl rand -hex 32`. Keep `.env` ignored and permission 600. Do not commit or print the real token. The engine reads process environment variables; it does not add a dotenv dependency. For local development, use the shell launch command below. The root `.env` must be trusted and shell-compatible for this approach; dotenv syntax is not always shell syntax. If existing values are not shell-compatible, export just the engine variables manually instead. Do not source untrusted files.
+Append equivalent settings to the real root `.env`, using a unique token generated with `openssl rand -hex 32`. Keep `.env` ignored and permission 600. Do not commit or print the real token. When started from the engine source tree, the server loads the root `.env` automatically. Already-exported environment variables take precedence. Outside the source tree, provide configuration through environment variables.
 
 From `blockchain/engine/`, create `internal/config/config.go`:
 
@@ -307,8 +307,10 @@ go test ./...
 ```
 
 ```bash
-# In repository root, trusted shell-compatible .env only
-( set -a; . ./.env; set +a; cd blockchain/engine; go run ./cmd/server )
+# From the engine directory
+go run ./cmd/server
+# Or from blockchain/engine/cmd/server
+go run .
 ```
 
 In another terminal, `curl -i http://127.0.0.1:8081/health` returns HTTP 200 and `{"status":"ok"}`. Stop with Ctrl+C. This intermediate endpoint is unauthenticated; keep it loopback-only and do not expose it. Authentication is the next phase.

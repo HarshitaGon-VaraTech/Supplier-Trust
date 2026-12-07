@@ -8,8 +8,12 @@ import (
 	"net/http"
 	"os"
 	"os/signal"
+	"path/filepath"
+	"strings"
 	"syscall"
 	"time"
+
+	"github.com/joho/godotenv"
 
 	"supplier-trust/engine/internal/api"
 	"supplier-trust/engine/internal/config"
@@ -23,6 +27,9 @@ func main() {
 }
 
 func run() error {
+	if err := loadLocalEnv(); err != nil {
+		return err
+	}
 	cfg, err := config.Load()
 	if err != nil {
 		return err
@@ -57,5 +64,27 @@ func run() error {
 		}
 		slog.Info("engine stopped gracefully")
 		return nil
+	}
+}
+
+func loadLocalEnv() error {
+	dir, err := os.Getwd()
+	if err != nil {
+		return err
+	}
+	for {
+		module, err := os.ReadFile(filepath.Join(dir, "go.mod"))
+		if err == nil && strings.HasPrefix(string(module), "module supplier-trust/engine\n") {
+			path := filepath.Join(dir, "..", "..", ".env")
+			if err := godotenv.Load(path); err != nil && !errors.Is(err, os.ErrNotExist) {
+				return fmt.Errorf("load local .env: %w", err)
+			}
+			return nil
+		}
+		parent := filepath.Dir(dir)
+		if parent == dir {
+			return nil
+		}
+		dir = parent
 	}
 }
